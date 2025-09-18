@@ -11,6 +11,15 @@ class ViewController: UIViewController {
         return checkbox
     }()
     
+    private let shuffleLabel: UILabel = {
+        let label = UILabel()
+        label.text = Constants.Accessibility.shuffleLabel
+        label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
+        label.textColor = .label
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    
     private let circlesViewController = MultipleCirclesViewController()
 
     // MARK: - Lifecycle
@@ -20,6 +29,7 @@ class ViewController: UIViewController {
         setupView()
         setupCirclesViewController()
         setupCheckbox()
+        setupShuffleLabel()
     }
     
     // MARK: - Setup Methods
@@ -53,11 +63,31 @@ class ViewController: UIViewController {
     
     private func setupCheckboxConstraints() {
         NSLayoutConstraint.activate([
-            checkbox.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
-            checkbox.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20),
-            checkbox.widthAnchor.constraint(equalToConstant: 50),
-            checkbox.heightAnchor.constraint(equalToConstant: 50)
+            checkbox.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: Constants.Layout.checkboxLeadingMargin),
+            checkbox.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constants.Layout.checkboxTopMargin),
+            checkbox.widthAnchor.constraint(equalToConstant: Constants.Checkbox.size),
+            checkbox.heightAnchor.constraint(equalToConstant: Constants.Checkbox.size)
         ])
+    }
+    
+    private func setupShuffleLabel() {
+        view.addSubview(shuffleLabel)
+        setupShuffleLabelConstraints()
+        setupShuffleLabelAccessibility()
+    }
+    
+    private func setupShuffleLabelConstraints() {
+        NSLayoutConstraint.activate([
+            shuffleLabel.leadingAnchor.constraint(equalTo: checkbox.trailingAnchor, constant: Constants.Layout.labelSpacing),
+            shuffleLabel.centerYAnchor.constraint(equalTo: checkbox.centerYAnchor)
+        ])
+    }
+    
+    private func setupShuffleLabelAccessibility() {
+        shuffleLabel.isAccessibilityElement = true
+        shuffleLabel.accessibilityLabel = Constants.Accessibility.shuffleLabel
+        shuffleLabel.accessibilityHint = Constants.Accessibility.shuffleHint
+        shuffleLabel.accessibilityTraits = .staticText
     }
     
     private func setupCheckboxActions() {
@@ -68,7 +98,13 @@ class ViewController: UIViewController {
     // MARK: - Actions
     
     @objc private func handleTapGesture() {
+        let wasChecked = checkbox.isChecked
         checkbox.toggle()
+        
+        // Перемешиваем только при включении чекбокса
+        if !wasChecked && checkbox.isChecked {
+            circlesViewController.shuffleCircles()
+        }
     }
 }
 

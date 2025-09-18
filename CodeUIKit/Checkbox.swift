@@ -14,10 +14,11 @@ class Checkbox: UIView {
     public var isChecked: Bool = false {
         didSet {
             updateCheckmarkImage()
+            updateAccessibilityValue()
         }
     }
     
-    public var checkmarkTintColor: UIColor = .systemBlue {
+    public var checkmarkTintColor: UIColor = Constants.Checkbox.defaultTintColor {
         didSet {
             imageView.tintColor = checkmarkTintColor
         }
@@ -51,6 +52,7 @@ class Checkbox: UIView {
         backgroundColor = .clear
         addSubview(imageView)
         setupConstraints()
+        setupAccessibility()
         updateCheckmarkImage()
     }
     
@@ -66,8 +68,20 @@ class Checkbox: UIView {
     // MARK: - Private Methods
     
     private func updateCheckmarkImage() {
-        let imageName = isChecked ? "checkmark.square.fill" : "square"
+        let imageName = isChecked ? Constants.Checkbox.checkedImageName : Constants.Checkbox.uncheckedImageName
         imageView.image = UIImage(systemName: imageName)
+    }
+    
+    private func setupAccessibility() {
+        isAccessibilityElement = true
+        accessibilityLabel = Constants.Accessibility.checkboxLabel
+        accessibilityHint = Constants.Accessibility.checkboxHint
+        accessibilityTraits = .button
+        updateAccessibilityValue()
+    }
+    
+    private func updateAccessibilityValue() {
+        accessibilityValue = isChecked ? "Checked" : "Unchecked"
     }
     
     // MARK: - Public Methods
@@ -88,11 +102,11 @@ struct CheckboxPreview: PreviewProvider {
         VStack(spacing: 20) {
             CheckboxWrapper()
                 .previewDisplayName("Default Checkbox")
-                .frame(width: 44, height: 44)
+                .frame(width: Constants.Checkbox.size, height: Constants.Checkbox.size)
             
             CheckboxWrapper()
                 .previewDisplayName("Custom Color")
-                .frame(width: 44, height: 44)
+                .frame(width: Constants.Checkbox.size, height: Constants.Checkbox.size)
                 .onAppear {
                     // Пример настройки кастомного цвета
                     let checkbox = Checkbox()
