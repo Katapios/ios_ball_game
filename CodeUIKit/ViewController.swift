@@ -20,16 +20,46 @@ class ViewController: UIViewController {
         return label
     }()
     
+    private let addBallButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("+", for: .normal)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+        button.backgroundColor = .systemGreen
+        button.setTitleColor(.white, for: .normal)
+        button.layer.cornerRadius = 20
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    
+    private let removeBallButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("-", for: .normal)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .bold)
+        button.backgroundColor = .systemRed
+        button.setTitleColor(.white, for: .normal)
+        button.layer.cornerRadius = 20
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    
     private let circlesViewController = MultipleCirclesViewController()
 
     // MARK: - Lifecycle
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        print("🎯 viewDidLoad начался")
         setupView()
+        print("🎯 setupView завершен")
         setupCirclesViewController()
+        print("🎯 setupCirclesViewController завершен")
         setupCheckbox()
+        print("🎯 setupCheckbox завершен")
         setupShuffleLabel()
+        print("🎯 setupShuffleLabel завершен")
+        setupButtons()
+        print("🎯 setupButtons завершен")
+        print("🎯 viewDidLoad завершен")
     }
     
     // MARK: - Setup Methods
@@ -95,16 +125,106 @@ class ViewController: UIViewController {
         checkbox.addGestureRecognizer(tapGesture)
     }
     
+    private func setupButtons() {
+        print("🎯 Настраиваем кнопки")
+        view.addSubview(addBallButton)
+        view.addSubview(removeBallButton)
+        print("🎯 Кнопки добавлены в view")
+        setupButtonsConstraints()
+        setupButtonsActions()
+        setupButtonsAccessibility()
+        print("🎯 Кнопки настроены: addBallButton=\(addBallButton), removeBallButton=\(removeBallButton)")
+    }
+    
+    private func setupButtonsConstraints() {
+        print("🎯 Настраиваем ограничения кнопок")
+        print("🎯 Размер view: \(view.bounds)")
+        print("🎯 Safe area: \(view.safeAreaLayoutGuide.layoutFrame)")
+        
+        NSLayoutConstraint.activate([
+            // Кнопка добавления
+            addBallButton.trailingAnchor.constraint(equalTo: removeBallButton.leadingAnchor, constant: -10),
+            addBallButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constants.Layout.checkboxTopMargin),
+            addBallButton.widthAnchor.constraint(equalToConstant: 40),
+            addBallButton.heightAnchor.constraint(equalToConstant: 40),
+            
+            // Кнопка удаления
+            removeBallButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -Constants.Layout.checkboxLeadingMargin),
+            removeBallButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Constants.Layout.checkboxTopMargin),
+            removeBallButton.widthAnchor.constraint(equalToConstant: 40),
+            removeBallButton.heightAnchor.constraint(equalToConstant: 40)
+        ])
+        
+        print("🎯 Ограничения кнопок активированы")
+        
+        // Проверяем позиции кнопок после настройки ограничений
+        DispatchQueue.main.async {
+            print("🎯 Позиция addBallButton: \(self.addBallButton.frame)")
+            print("🎯 Позиция removeBallButton: \(self.removeBallButton.frame)")
+            print("🎯 addBallButton.isHidden: \(self.addBallButton.isHidden)")
+            print("🎯 removeBallButton.isHidden: \(self.removeBallButton.isHidden)")
+        }
+    }
+    
+    private func setupButtonsActions() {
+        print("🎯 Настраиваем действия кнопок")
+        addBallButton.addTarget(self, action: #selector(addBallButtonTapped), for: .touchUpInside)
+        removeBallButton.addTarget(self, action: #selector(removeBallButtonTapped), for: .touchUpInside)
+        print("🎯 Действия кнопок настроены")
+    }
+    
+    private func setupButtonsAccessibility() {
+        addBallButton.isAccessibilityElement = true
+        addBallButton.accessibilityLabel = "Добавить шарик"
+        addBallButton.accessibilityHint = "Добавляет новый шарик с случайным цветом"
+        addBallButton.accessibilityTraits = .button
+        
+        removeBallButton.isAccessibilityElement = true
+        removeBallButton.accessibilityLabel = "Удалить шарик"
+        removeBallButton.accessibilityHint = "Удаляет последний добавленный шарик"
+        removeBallButton.accessibilityTraits = .button
+    }
+    
     // MARK: - Actions
     
     @objc private func handleTapGesture() {
         let wasChecked = checkbox.isChecked
+        print("🎯 Нажатие: wasChecked=\(wasChecked), isChecked=\(checkbox.isChecked)")
         checkbox.toggle()
+        print("🎯 После toggle: isChecked=\(checkbox.isChecked)")
         
-        // Перемешиваем только при включении чекбокса
         if !wasChecked && checkbox.isChecked {
+            // Первое нажатие - разлетаем шарики
+            print("🔄 Разлетаем шарики")
             circlesViewController.shuffleCircles()
+        } else if wasChecked && !checkbox.isChecked {
+            // Повторное нажатие - собираем шарики
+            print("🔙 Собираем шарики")
+            circlesViewController.collectCircles()
+        } else {
+            print("❌ Неожиданное состояние: wasChecked=\(wasChecked), isChecked=\(checkbox.isChecked)")
         }
+    }
+    
+    @objc private func addBallButtonTapped() {
+        print("🎯 КНОПКА НАЖАТА: Добавляем шарик")
+        
+        // Визуальная индикация нажатия
+        addBallButton.backgroundColor = .systemBlue
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            self.addBallButton.backgroundColor = .systemGreen
+        }
+        
+        // Добавляем шарик
+        circlesViewController.addBall()
+        
+        print("🎯 Вызов addBall() завершен")
+    }
+    
+    @objc private func removeBallButtonTapped() {
+        print("🎯 КНОПКА НАЖАТА: Удаляем шарик")
+        circlesViewController.removeBall()
+        print("🎯 Вызов removeBall() завершен")
     }
 }
 

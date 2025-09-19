@@ -51,6 +51,10 @@ struct Constants {
             .systemBrown,
             .black
         ]
+        
+        static func randomColor() -> UIColor {
+            return defaultColors.randomElement() ?? .systemBlue
+        }
     }
     
     // MARK: - Accessibility
